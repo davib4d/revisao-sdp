@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisão SD&amp;P 2º bimestre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, focused and quick before an exam
+   IDEA a flashcard deck you answer first, then flip to see why every option is right or wrong
+   PICTURE the live question card itself, plus a map of all 50 items coloured by result
+   COLOUR white/black with one mint field; mint marks correct, a soft red marks wrong
+   TYPE Space Grotesk 700 display + Inter text
+   LAYOUT mint band with title and score; card left, map right on laptop; stacked card then map on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0c);--ink:light-dark(#0c0c0c,#f1f1f1);--mute:light-dark(#575757,#a5a5a5);--line:light-dark(#d9d9d9,#2e2e2e);--panel:light-dark(#f4f4f4,#151515);--top:light-dark(#b8f5d0,#0c0c0c);--topInk:light-dark(#0c0c0c,#b8f5d0);--okbg:light-dark(#b8f5d0,#163828);--okline:light-dark(#2f9d62,#5fd696);--badbg:light-dark(#ffd6d6,#3a1616);--bad:light-dark(#b0001a,#ff8f8f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--top);color:var(--topInk);padding-top:clamp(20px,3vw,36px);padding-bottom:16px;border-bottom:1px solid var(--line)}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;font-size:15px}
+.score{text-align:right}
+.score .big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:clamp(32px,5vw,52px);line-height:1;white-space:nowrap}
+.score small{display:block;font-size:14px;margin-top:4px;white-space:nowrap}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:color-mix(in srgb,var(--topInk) 14%,transparent);margin-top:16px}
+.bar i{display:block;height:100%}
+.bar .c{background:var(--topInk)}
+.bar .w{background:var(--bad)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;scrollbar-width:thin}
+.chip{flex:none;font:500 14px/1 Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid var(--topInk);background:transparent;color:var(--topInk);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--topInk);color:var(--top)}
+.chip:focus-visible,.opt:focus-visible,.btn:focus-visible,.sq:focus-visible{outline:3px solid var(--okline);outline-offset:2px}
+main{padding-top:clamp(20px,3vw,40px);padding-bottom:48px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start}
+.card{border:1.5px solid var(--ink);border-radius:16px;padding:clamp(18px,3vw,32px)}
+details.ctx{background:var(--panel);border-radius:10px;padding:12px 16px;margin-bottom:22px;font-size:15px}
+details.ctx summary{cursor:pointer;font-weight:600;min-height:28px}
+details.ctx p{margin:8px 0}
+.ref{font-weight:600;font-size:14px;color:var(--mute)}
+h2{font-size:clamp(20px,2.4vw,24px);line-height:1.25;margin:6px 0 20px;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:2.2em minmax(0,1fr);align-items:start;gap:4px 8px;text-align:left;width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt .l{font-family:"Space Grotesk",sans-serif;font-weight:700;display:inline-grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;border:1.5px solid currentColor;font-size:14px}
+.opt.ok{background:var(--okbg);border-color:var(--okline)}
+.opt.ok .l{background:var(--okline);border-color:var(--okline);color:var(--bg)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt.bad .l{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.opt.dim{opacity:.92}
+.why{grid-column:2;font-size:15px;color:var(--ink);border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);padding-top:8px;margin-top:4px}
+.why b.t{display:inline-block;margin-right:4px}
+.verdict{margin:22px 0 0;font-weight:600;font-size:17px}
+.verdict.ok{color:var(--okline)}
+.verdict.bad{color:var(--bad)}
+.model{margin-top:16px;background:var(--panel);border-radius:10px;padding:14px 16px;font-size:15px}
+.model h3{margin:0 0 6px;font-size:15px}
+.model p{margin:6px 0}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:8px 0}
+code{font:14px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:24px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{border-color:var(--line);font-weight:500}
+.count{font-size:14px;color:var(--mute);white-space:nowrap}
+.keys{font-size:13px;color:var(--mute);margin:14px 0 0}
+aside{position:sticky;top:16px}
+aside h3{font:700 18px "Space Grotesk",sans-serif;margin:0 0 12px}
+.mrow{display:grid;grid-template-columns:3em minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.mrow span{font-size:13px;font-weight:600;color:var(--mute)}
+.sqs{display:flex;flex-wrap:wrap;gap:5px}
+.sq{width:30px;height:30px;border-radius:7px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;padding:0}
+.sq.ok{background:var(--okbg);border-color:var(--okline)}
+.sq.bad{background:var(--badbg);border-color:var(--bad)}
+.sq.cur{outline:2.5px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin:14px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1.5px solid var(--line)}
+.legend .a{background:var(--okbg);border-color:var(--okline)}
+.legend .b{background:var(--badbg);border-color:var(--bad)}
+.empty{text-align:center;padding:40px 10px}
+.scroll{overflow-x:auto}
+table.t{border-collapse:collapse;font-size:14px;margin:8px 0}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 9px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.t th{font-weight:600}
+.cflex{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.cflex>div{flex:1 1 240px}
+.ring{width:240px;max-width:100%;height:auto;flex:none}
+.ring .rc{fill:none;stroke:var(--line);stroke-width:2}
+.ring .tk{fill:var(--mute)}
+.ring .nd{fill:var(--ink)}
+.ring text{font:600 13px Inter,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.ring .rs{font-weight:400;fill:var(--mute)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:600px){.hd{grid-template-columns:minmax(0,1fr)}.score{text-align:left}.opt{padding:11px 12px}.keys{display:none}}
+@media(prefers-reduced-motion:no-preference){.why,.verdict,.model{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="hd">
+      <div>
+        <h1>Revisão SD&amp;P · 2º bimestre</h1>
+        <p class="sub">Responda primeiro. Depois cada alternativa mostra por que está certa ou errada.</p>
+      </div>
+      <div class="score" id="score"></div>
+    </div>
+    <div class="bar" id="bar"></div>
+    <nav class="chips" id="chips" aria-label="Seções"></nav>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap grid">
+    <section class="card" id="card" aria-live="polite"></section>
+    <aside>
+      <h3>Mapa da lista</h3>
+      <div id="map"></div>
+      <div class="legend"><span><i class="a"></i>acertou</span><span><i class="b"></i>errou</span><span><i></i>falta</span></div>
+      <button class="btn ghost" id="reset" type="button">Zerar progresso</button>
+    </aside>
+  </div>
+</main>
+<script>
+{
+const ring=()=>{const N=[3,8,15,19,24,29];let s='<circle cx="130" cy="130" r="92" class="rc"/>';for(let i=0;i<32;i++){const a=i/32*2*Math.PI-Math.PI/2,x=(130+92*Math.cos(a)).toFixed(1),y=(130+92*Math.sin(a)).toFixed(1);if(N.includes(i)){s+=`<circle cx="${x}" cy="${y}" r="8" class="nd"/><text x="${(130+114*Math.cos(a)).toFixed(1)}" y="${(130+114*Math.sin(a)).toFixed(1)}">${i}</text>`}else{s+=`<circle cx="${x}" cy="${y}" r="2.5" class="tk"/>`;if(i===0)s+=`<text x="${(130+112*Math.cos(a)).toFixed(1)}" y="${(130+112*Math.sin(a)).toFixed(1)}" class="rs">0</text>`}}return `<svg class="ring" viewBox="0 0 260 260" role="img" aria-label="Anel Chord de 0 a 31 com os nós 3, 8, 15, 19, 24 e 29">${s}<text x="130" y="120">m = 5</text><text x="130" y="142" class="rs">ids 0 a 31</text></svg>`};
+
+const S=[
+{id:'q1',n:'Q1',t:'Objetivas',c:`<p>Itens objetivos da lista, com as letras originais (a–d).</p>`},
+{id:'q2',n:'Q2',t:'Durabilidade e disponibilidade',c:`<p>Uma clínica guarda <b>2 milhões de exames</b> em PDF no <b>S3 Standard</b> (durabilidade de 99,999999999 % ao ano) e roda o agendamento numa <b>EC2</b> com o banco num volume <b>EBS</b>.</p>`},
+{id:'q3',n:'Q3',t:'Políticas de acesso',c:`<p>A aplicação roda numa instância e precisa <b>apenas gravar</b> resultados no prefixo <code>saida/</code> do bucket <code>projeto-equipe3</code>. Um integrante propôs a política abaixo, colada no código junto com uma chave de acesso:</p><pre>{ "Effect": "Allow", "Action": "s3:*", "Resource": "*" }</pre>`},
+{id:'q4',n:'Q4',t:'Métrica e alarme',c:`<p>Alarme sobre CPU: estatística <b>média</b>, período de <b>5 min</b>, limiar <b>≥ 75 %</b> por <b>3 períodos seguidos</b>. Médias registradas (UTC):</p><div class="scroll"><table class="t"><tr><th>13h00</th><th>13h05</th><th>13h10</th><th>13h15</th><th>13h20</th><th>13h25</th><th>13h30</th><th>13h35</th></tr><tr><td>60</td><td>80</td><td>77</td><td>72</td><td>76</td><td>79</td><td>81</td><td>70</td></tr></table></div>`},
+{id:'q5',n:'Q5',t:'Chord',c:`<div class="cflex">${ring()}<div><p>Identificadores de <b>m = 5 bits</b> (0 a 31). Nós em execução: <b>3, 8, 15, 19, 24, 29</b>.</p><p>Entrada i (i = 1 a 5) da tabela do nó p: <code>FT_p[i] = succ((p + 2^(i−1)) mod 32)</code>.</p><p>A chave k fica no <b>succ(k)</b>: o primeiro nó com id ≥ k, dando a volta no anel se preciso.</p></div></div>`},
+{id:'q6',n:'Q6',t:'Chamada remota e idempotência',c:`<p>Um aplicativo de banco faz a chamada remota <code>transferir(origem, destino, valor)</code>. O cliente espera <b>3 s</b> pela resposta e, se ela não chega, <b>reenvia</b>.</p>`},
+{id:'q7',n:'Q7',t:'Desenho de API REST',c:`<p>Uma biblioteca quer uma API para o aplicativo dos alunos: consultar livros, reservar um livro, consultar e cancelar uma reserva.</p>`},
+{id:'q8',n:'Q8',t:'Fila de mensagens',c:`<p>Conversão de vídeos com pedidos numa <b>fila padrão do SQS</b>, tempo de visibilidade de <b>30 s</b>. Cada conversão leva cerca de <b>45 s</b>. Muitos vídeos estão sendo convertidos duas vezes.</p>`},
+{id:'q9',n:'Q9',t:'Prazo e nova tentativa',c:`<p>Prazo de <b>3 s por tentativa</b>. Sem resposta, faz <b>até três novas tentativas</b>, com espera <code>t_k = t0 · 2^(k−1)</code> e <code>t0 = 1 s</code>.</p>`},
+{id:'q10',n:'Q10',t:'Projeto de arquitetura',c:`<p>Agendamento on-line de vacinação: <b>60 mil</b> agendamentos em 3 dias, pico na primeira manhã. Cada agendamento escolhe posto, dia e horário, recebe <b>PDF</b> e <b>SMS</b> (serviço externo que às vezes demora ou não responde).</p><p><b>R1</b> confirmação na hora · <b>R2</b> nenhum horário vendido duas vezes, nenhum agendamento duplicado por reenvio · <b>R3</b> falha de instância ou zona não interrompe · <b>R4</b> lentidão do SMS não afeta quem agenda · <b>R5</b> aviso se CPU &gt; 80 % por 15 min · <b>R6</b> comprovantes guardados por 1 ano, só a aplicação grava.</p>`}
+];
+
+const Q=[
+/* ---------- Q1 ---------- */
+{s:'q1',r:'1.1',k:1,a:1,q:`Três instâncias, em duas zonas de disponibilidade, precisam ler os mesmos arquivos de entrada por HTTP, e os arquivos devem continuar acessíveis se uma zona falhar. O serviço indicado é:`,o:[
+[`um volume EBS ligado a uma das instâncias`,`Um volume EBS vive numa única AZ e, no uso normal, fica ligado a uma instância só. Não é acessado por HTTP e fica indisponível junto com a zona.`],
+[`um bucket S3`,`S3 é <b>regional</b>: replica os objetos em várias AZs e é acessado por HTTP(S) de qualquer instância. Uma zona cai, os arquivos continuam lá.`],
+[`o disco temporário de cada instância`,`O instance store é efêmero (some quando a instância para ou falha) e cada instância tem o seu, então nada é compartilhado.`],
+[`um snapshot do EBS`,`Snapshot é cópia de backup. Não se lê diretamente: primeiro vira um volume novo, que de novo fica numa AZ só.`]]},
+{s:'q1',r:'1.2',k:1,a:2,q:`O grupo de um usuário tem Allow para <code>s3:*</code> no bucket <code>notas</code>. O próprio usuário tem Deny para <code>s3:DeleteObject</code> em qualquer recurso. Ao tentar apagar um objeto de <code>notas</code>, a requisição é:`,o:[
+[`permitida, porque a política do grupo é mais abrangente`,`Abrangência não conta. O IAM junta todas as políticas aplicáveis (usuário, grupo, função) e aplica: Deny explícito &gt; Allow explícito &gt; Deny implícito.`],
+[`permitida, porque o Allow aparece primeiro`,`Não existe ordem: todas as políticas são avaliadas juntas.`],
+[`negada, porque um Deny explícito prevalece sobre qualquer Allow`,`O Deny do usuário vale para qualquer recurso, então pega <code>notas</code> também. Deny explícito sempre vence.`],
+[`negada por padrão, porque nenhuma política cita o bucket`,`Deny implícito só ocorre quando não há Allow aplicável. Aqui há Allow (o do grupo cita <code>notas</code>); quem nega é o Deny <b>explícito</b>.`]]},
+{s:'q1',r:'1.3',k:1,a:0,q:`Um serviço de pagamento publica o evento “pagamento aprovado” num tópico, assinado pelos serviços de nota fiscal e de entrega. Quanto ao acoplamento, essa ligação é:`,o:[
+[`referencialmente desacoplada: quem publica não conhece quem recebe`,`O publicador só conhece o tópico; assinantes entram e saem sem mudar o serviço de pagamento. Na tabela do Tanenbaum: referencialmente desacoplado + temporalmente acoplado = coordenação por eventos (publish/subscribe).`],
+[`referencialmente acoplada: quem publica conhece o endereço dos dois serviços`,`No pub/sub o publicador manda para o tópico, não para endereços. Ele nem sabe quantos assinantes existem.`],
+[`uma chamada direta, como numa API REST`,`Chamada direta é síncrona e o cliente precisa do endereço do servidor: acoplada nas duas dimensões.`],
+[`uma caixa postal, porque cada mensagem vai a um único destinatário`,`Caixa postal é referencialmente acoplada (o remetente escolhe a caixa) e temporalmente desacoplada. E no tópico cada assinante recebe sua cópia, não um só.`]]},
+{s:'q1',r:'1.4',k:1,a:1,q:`Uma loja virtual coloca quatro cópias do servidor de aplicação atrás de um balanceador de carga. Para que qualquer cópia atenda qualquer requisição, o servidor deve:`,o:[
+[`ser iterativo`,`Iterativo x concorrente é sobre atender um pedido por vez ou vários. Não resolve onde ficam os dados da sessão.`],
+[`ser sem estado, com sessão e carrinho guardados fora dele`,`Se o carrinho estiver na memória de uma cópia, a próxima requisição que cair em outra cópia não o encontra. Com o estado fora (cache tipo Redis, banco), qualquer cópia atende, e dá para adicionar ou perder cópias sem perder sessões.`],
+[`usar o modelo de thread única`,`É organização interna de concorrência; o estado continua preso à cópia.`],
+[`ficar na mesma zona de disponibilidade que o banco`,`Reduz latência, mas não faz qualquer cópia atender qualquer pedido, e ainda concentra tudo numa zona.`]]},
+{s:'q1',r:'1.5',k:1,a:1,q:`Numa DHT com o algoritmo Chord e cerca de um milhão de nós, uma busca chega ao nó responsável em aproximadamente:`,o:[
+[`1 salto`,`Exigiria que todo nó conhecesse todos os outros (tabela de tamanho N).`],
+[`20 saltos`,`Cada salto ao menos corta pela metade a distância até a chave: O(log₂ N). log₂(1.000.000) ≈ 20, pois 2²⁰ = 1.048.576.`],
+[`1.000 saltos`,`Seria √N. A tabela do Chord dobra a distância a cada entrada, o que dá log, não raiz.`],
+[`um milhão de saltos, no pior caso`,`Isso é seguir só o sucessor, sem tabela de roteamento (finger table).`]]},
+{s:'q1',r:'1.6',k:1,a:3,q:`Dos verbos HTTP abaixo, o único que não é idempotente é:`,o:[
+[`GET`,`Só lê; repetir não muda o estado do servidor.`],
+[`PUT`,`Substitui o recurso por um valor completo: aplicar duas vezes deixa o mesmo estado.`],
+[`DELETE`,`Apagar duas vezes deixa o mesmo estado (o recurso não existe). A resposta pode mudar (204, depois 404), mas idempotência é sobre o <b>estado</b>, não sobre a resposta.`],
+[`POST`,`Cada envio pode criar um recurso novo ou disparar o processamento de novo, então repetir muda o resultado.`]]},
+{s:'q1',r:'1.7',k:1,a:1,q:`Um consumidor recebe uma mensagem da fila, processa e falha antes de apagá-la. Numa fila padrão do SQS, a mensagem:`,o:[
+[`é perdida`,`O SQS só remove a mensagem com DeleteMessage; ninguém apagou.`],
+[`volta a ficar visível quando o tempo de visibilidade vence, e outro consumidor a recebe`,`Ao ser recebida, a mensagem fica invisível pelo visibility timeout. Sem DeleteMessage, ela reaparece. É a entrega “pelo menos uma vez”, e por isso o consumidor precisa ser idempotente.`],
+[`vai direto para a fila de rejeitadas`,`A DLQ só recebe depois de passar de maxReceiveCount recebimentos, e só se estiver configurada.`],
+[`é entregue a todos os consumidores ao mesmo tempo`,`Isso é tópico. Fila entrega cada mensagem a um consumidor por vez.`]]},
+{s:'q1',r:'1.8',k:1,a:1,q:`Dois serviços internos da mesma empresa trocam milhares de chamadas pequenas por segundo e compartilham o contrato da interface. A tecnologia mais indicada é:`,o:[
+[`REST com JSON, para que a resposta seja legível`,`Bom para APIs públicas, mas texto é maior e mais lento de serializar; legibilidade não importa entre máquinas internas.`],
+[`gRPC, com mensagens binárias e conexão HTTP/2 mantida`,`Contrato compartilhado (.proto), Protocol Buffers binário e compacto, e HTTP/2 com conexão persistente e multiplexada: feito para muitas chamadas pequenas entre serviços internos.`],
+[`uma fila, para que as chamadas esperem o destinatário`,`Fila é para trabalho assíncrono. Aqui é pedido e resposta.`],
+[`um tópico, para que todos os serviços recebam as chamadas`,`Tópico difunde eventos para vários assinantes; não é chamada a um serviço.`]]},
+/* ---------- Q2 ---------- */
+{s:'q2',r:'2a',a:0,q:`Quantos exames a clínica espera perder por ano?`,o:[
+[`2 × 10⁻⁵ exame (cerca de 1 a cada 50 mil anos)`,`Perda esperada = N × (1 − durabilidade) = 2×10⁶ × 10⁻¹¹ = 2×10⁻⁵.`],
+[`2 exames`,`Seria com 10⁻⁶ de perda, ou seja, 6 noves. Onze noves dão 10⁻¹¹.`],
+[`0,2 exame`,`Seria com 10⁻⁷ (7 noves). Conte os noves: 99,999999999 % tem 11.`],
+[`Zero, garantido`,`Durabilidade é probabilidade, não garantia. O valor esperado é minúsculo, mas não é zero.`]],
+m:`<p>Perda esperada = 2.000.000 × (1 − 0,99999999999) = 2×10⁶ × 10⁻¹¹ = <b>2×10⁻⁵ exame/ano</b>, ou 1 exame a cada 1 / (2×10⁻⁵) = <b>50.000 anos</b>.</p>`},
+{s:'q2',r:'2b',a:0,q:`Tempo máximo sem acesso num mês de 30 dias, para 99,9 % e para 99,95 % de disponibilidade:`,o:[
+[`43,2 min e 21,6 min`,`30 × 24 × 60 = 43.200 min. 0,1 % disso = 43,2 min; 0,05 % = 21,6 min.`],
+[`8,76 h e 4,38 h`,`Esses são os valores <b>por ano</b> (8.760 h). A questão pede um mês de 30 dias.`],
+[`4,32 min e 2,16 min`,`Usou 0,01 % e 0,005 %. A indisponibilidade de 99,9 % é 0,1 %.`],
+[`43,2 min e 4,32 min`,`99,95 % não é “um nove a mais”: a folga cai de 0,1 % para 0,05 %, só pela metade.`]],
+m:`<p>Mês = 30 × 24 × 60 = 43.200 min.<br>99,9 % → 0,001 × 43.200 = <b>43,2 min</b>.<br>99,95 % → 0,0005 × 43.200 = <b>21,6 min</b>.</p>`},
+{s:'q2',r:'2c',a:1,q:`O gerente diz: “com 11 noves de durabilidade, o sistema nunca fica fora do ar”. Qual é o erro?`,o:[
+[`Nenhum: durabilidade alta implica disponibilidade alta`,`São grandezas diferentes; uma não implica a outra.`],
+[`Durabilidade mede a chance de não perder o dado; disponibilidade mede a fração do tempo em que dá para acessá-lo. O dado pode estar intacto e inacessível.`,`Exato. O próprio S3 Standard é projetado para 99,99 % de disponibilidade (SLA de 99,9 %), bem menos que 11 noves. E o agendamento roda em EC2 + EBS, que nem usa o S3.`],
+[`Onze noves só valem para o S3 Glacier`,`O S3 Standard também tem 11 noves de durabilidade; o erro está na confusão das grandezas.`],
+[`Durabilidade é medida por mês, não por ano`,`É anual. E mesmo assim seguiria medindo perda, não acesso.`]],
+m:`<p><b>Durabilidade</b> = probabilidade de o dado não ser perdido em um ano. <b>Disponibilidade</b> = fração do tempo em que o serviço responde. O S3 pode ficar inacessível alguns minutos (SLA 99,9 % ≈ 43 min/mês) sem perder nenhum exame, e o sistema de agendamento (EC2 + EBS) pode cair mesmo com o S3 perfeito.</p>`},
+{s:'q2',r:'2d',a:2,q:`A zona de disponibilidade da instância falha. O que acontece com os exames no S3 e com o banco no EBS?`,o:[
+[`Os dois ficam inacessíveis até a zona voltar`,`O S3 é regional e continua respondendo pelas outras zonas.`],
+[`Os dois continuam acessíveis, porque o EBS também é replicado`,`O EBS é replicado só <b>dentro</b> da própria AZ. Se a zona cai, o volume cai junto.`],
+[`Os exames seguem acessíveis (S3 replica em várias AZs); o banco fica fora. Recupera-se criando um volume a partir do snapshot mais recente em outra AZ e ligando a uma nova instância lá.`,`Snapshot é regional (fica no S3), então pode virar volume em qualquer AZ. Perde-se o que mudou depois do último snapshot.`],
+[`O S3 fica inacessível; o EBS é movido sozinho para outra zona`,`Inverteu: o S3 é que é multi-AZ, e o EBS não migra sozinho.`]],
+m:`<p>S3: objetos replicados em ≥ 3 AZs da região, continuam acessíveis. EBS: volume preso à AZ que falhou, banco indisponível. Recuperação: <b>snapshot → novo volume na AZ B → nova instância na AZ B → anexar volume</b>. Perde o que foi gravado depois do último snapshot.</p>`},
+/* ---------- Q3 ---------- */
+{s:'q3',r:'3a',a:3,q:`Quais são os dois problemas da proposta?`,o:[
+[`Falta o campo Principal na política, e a chave deveria ir numa variável de ambiente`,`Em política ligada a identidade não há Principal. E a chave numa variável de ambiente continua sendo credencial de longo prazo.`],
+[`O Effect deveria ser Deny, e a chave deveria ser a do root`,`Deny bloquearia a tarefa. E usar a chave do root é o pior caso possível.`],
+[`Resource "*" é obrigatório no S3; o único problema é a chave`,`Não é obrigatório: dá para restringir ao ARN do bucket e prefixo.`],
+[`Política: todas as ações S3 em todos os recursos, contra o privilégio mínimo. Credencial: chave de longo prazo fixa no código, que vaza (repositório, logs) e é difícil de trocar.`,`São exatamente os dois: a aplicação poderia apagar ou ler qualquer bucket da conta, e quem pegar o código pega a chave.`]],
+m:`<p>(1) <code>s3:*</code> em <code>*</code> dá a ação de apagar, ler e configurar em <b>todos</b> os buckets da conta; viola o privilégio mínimo. (2) Chave de acesso fixa no código: credencial de longo prazo que vaza com o repositório e não é trocada automaticamente.</p>`},
+{s:'q3',r:'3b',a:0,q:`Qual é a política de privilégio mínimo para a tarefa?`,o:[
+[`<code>Allow · s3:PutObject · arn:aws:s3:::projeto-equipe3/saida/*</code>`,`Só gravar objeto, só dentro de <code>saida/</code> desse bucket.`],
+[`<code>Allow · s3:PutObject · arn:aws:s3:::projeto-equipe3</code>`,`Esse ARN é o do <b>bucket</b>. Objetos têm ARN com a chave depois da barra, então o PutObject não casa com nenhum objeto.`],
+[`<code>Allow · s3:* · arn:aws:s3:::projeto-equipe3/saida/*</code>`,`Restringiu o recurso, mas ainda permite apagar e ler.`],
+[`<code>Allow · s3:PutObject, s3:GetObject, s3:ListBucket · arn:aws:s3:::projeto-equipe3/*</code>`,`Ações a mais (ler, listar) e o bucket inteiro em vez do prefixo.`]],
+m:`<pre>{
+  "Effect": "Allow",
+  "Action": "s3:PutObject",
+  "Resource": "arn:aws:s3:::projeto-equipe3/saida/*"
+}</pre>`},
+{s:'q3',r:'3c',a:1,q:`Como a aplicação passa a acessar o bucket sem chave nenhuma no código?`,o:[
+[`Guardando a chave num arquivo .env no servidor`,`Tira do código, mas continua sendo chave de longo prazo no disco.`],
+[`Criando uma função (IAM role) com a política e associando-a à instância (perfil de instância); o SDK pega credenciais temporárias no serviço de metadados, trocadas automaticamente.`,`É o padrão: nenhuma chave guardada, credenciais de curta duração renovadas pela AWS.`],
+[`Tornando o bucket público para escrita`,`Qualquer pessoa na internet poderia gravar.`],
+[`Criando um usuário IAM só para a aplicação e colocando a chave dele no código`,`Melhora o escopo, mas a chave continua no código.`]],
+m:`<p>Criar uma <b>role</b> com a política do item b, ligar à EC2 via <b>instance profile</b>. O SDK busca credenciais <b>temporárias</b> no serviço de metadados da instância (IMDS) e as renova sozinho. O código só chama <code>s3.put_object(...)</code>, sem chave.</p>`},
+{s:'q3',r:'3d',a:2,q:`Quais dois testes mostram que a nova política está correta?`,o:[
+[`Permitido: listar o bucket. Negado: gravar em saida/`,`Invertido: listar deveria ser negado e gravar em saida/ permitido.`],
+[`Permitido: gravar saida/a.txt. Negado: gravar saida/b.txt`,`São a mesma ação no mesmo prefixo; os dois devem passar. O teste negativo tem de bater na fronteira da política.`],
+[`Permitido: gravar saida/teste.txt. Negado: gravar entrada/teste.txt (ou apagar saida/teste.txt), recebendo AccessDenied`,`Um teste confirma o que deve funcionar; o outro confirma que fora do prefixo ou de outra ação dá AccessDenied.`],
+[`Rodar a aplicação com e sem a chave de acesso`,`Testa credenciais, não o conteúdo da política.`]],
+m:`<p><b>Deve passar:</b> <code>aws s3 cp x.txt s3://projeto-equipe3/saida/x.txt</code>.<br><b>Deve falhar (AccessDenied):</b> <code>aws s3 cp x.txt s3://projeto-equipe3/entrada/x.txt</code> ou <code>aws s3 rm s3://projeto-equipe3/saida/x.txt</code>.</p>`},
+/* ---------- Q4 ---------- */
+{s:'q4',r:'4a',a:1,q:`Em que período o alarme muda para ALARM?`,o:[
+[`13h10: 80 e 77 já estão acima do limiar`,`São só 2 seguidos; o de 13h15 (72) quebra a sequência.`],
+[`13h30: 76, 79 e 81 são os primeiros três seguidos ≥ 75`,`13h20, 13h25 e 13h30 formam a primeira sequência de 3. Antes, 13h05 e 13h10 eram só 2, e 13h15 (72) zerou a contagem.`],
+[`13h05: 80 já passou de 75`,`Um período só não basta; a regra pede 3 seguidos.`],
+[`13h25: já são dois seguidos e o limiar é ≥ 75`,`Dois não são três.`]],
+m:`<p>Muda para ALARM no período de <b>13h30</b> (avaliado quando ele fecha, 13h35): 76, 79, 81 são 3 períodos seguidos ≥ 75. Não mudou antes porque 13h05 (80) e 13h10 (77) somaram só 2, e 13h15 (72) quebrou a sequência.</p>`},
+{s:'q4',r:'4b',a:0,q:`Pico de 98 % por 40 s, mas a média de 5 min não passa de 80 %. Por que, e o que mostraria o pico?`,o:[
+[`A média de 5 min dilui: 40 s ocupam só 40/300 do período. Mostraria com a estatística Máximo e período de 1 min (monitoramento detalhado).`,`Ex.: com o resto do período a 70 %: (40×98 + 260×70)/300 ≈ 73,7 %. O Máximo pega o maior ponto, e o período curto reduz a diluição.`],
+[`Usar Soma com período de 5 min`,`Somar porcentagens de CPU não tem significado.`],
+[`Usar Média com período de 1 hora`,`Período maior dilui ainda mais o pico.`],
+[`Usar Mínimo com período de 1 min`,`Mínimo mostra os vales, não os picos.`]],
+m:`<p>A média de 5 min (300 s) dilui um pico de 40 s: (40×98 + 260×70)/300 ≈ 74 %. Para ver o pico: estatística <b>Máximo</b>, período de <b>1 min</b> (monitoramento detalhado da EC2).</p>`},
+{s:'q4',r:'4b′',a:2,q:`O pico foi às 10h22 no horário de Belém. Quanto é em UTC?`,o:[
+[`07h22`,`Subtraiu. Belém é UTC−3, então UTC = hora local <b>+ 3 h</b>.`],
+[`12h22`,`Seria UTC−2. Belém é UTC−3 e não tem horário de verão.`],
+[`13h22`,`Belém = UTC−3 → 10h22 + 3 h = 13h22 UTC.`],
+[`10h22`,`Seria se Belém estivesse em UTC.`]]},
+{s:'q4',r:'4c',a:3,q:`Para que serve exigir 3 períodos seguidos em vez de 1?`,o:[
+[`Para o alarme disparar mais rápido`,`É o contrário: atrasa o disparo em até 15 min.`],
+[`Porque o CloudWatch só aceita múltiplos de 3`,`Aceita qualquer número de períodos.`],
+[`Para calcular a média dos três períodos`,`Não há média entre períodos: cada um precisa passar do limiar sozinho.`],
+[`Para evitar alarme falso com picos passageiros: só avisa se a CPU ficar alta de forma sustentada (3 × 5 min = 15 min).`,`O custo é demorar mais para detectar; o ganho é não acordar a equipe por um pico de um minuto.`]]},
+/* ---------- Q5 ---------- */
+{s:'q5',r:'5a',a:2,q:`Qual nó guarda as chaves 2, 15, 25 e 30?`,o:[
+[`29, 15, 24, 29`,`Pegou o <b>predecessor</b>. A chave fica no sucessor: primeiro nó com id ≥ k.`],
+[`3, 19, 29, 3`,`succ(15) = 15: o nó com id igual à chave é o responsável (id ≥ k inclui o igual).`],
+[`3, 15, 29, 3`,`2 → 3; 15 → 15; 25 → 29; 30 → não há nó ≥ 30, dá a volta → 3.`],
+[`3, 15, 29, 29`,`30 é maior que 29, então 29 não serve; dá a volta no anel até o 3.`]],
+m:`<p>succ(2) = <b>3</b> · succ(15) = <b>15</b> · succ(25) = <b>29</b> · succ(30) = <b>3</b> (dá a volta: 31, 0, 1, 2, 3).</p>`},
+{s:'q5',r:'5b · nó 24',a:3,q:`Tabela de roteamento do nó 24 (entradas 1 a 5):`,o:[
+[`25, 26, 28, 0, 8`,`Esses são os <b>alvos</b> p + 2^(i−1). Falta aplicar succ() a cada um.`],
+[`29, 29, 3, 8, 24`,`Usou 2^i em vez de 2^(i−1). A entrada 1 soma 2⁰ = 1.`],
+[`24, 24, 24, 29, 8`,`Pegou o predecessor dos alvos. É succ, o primeiro nó ≥ alvo.`],
+[`29, 29, 29, 3, 8`,`25→29 · 26→29 · 28→29 · 32 mod 32 = 0→3 · 40 mod 32 = 8→8.`]],
+m:`<pre>i  24+2^(i-1)      succ
+1  25               29
+2  26               29
+3  28               29
+4  32 mod 32 = 0    3
+5  40 mod 32 = 8    8</pre>`},
+{s:'q5',r:'5b · nó 8',a:1,q:`Tabela de roteamento do nó 8:`,o:[
+[`15, 15, 19, 24, 8`,`Usou 2^i: alvos 10, 12, 16, 24, 40. O certo é 9, 10, 12, 16, 24.`],
+[`15, 15, 15, 19, 24`,`9→15 · 10→15 · 12→15 · 16→19 · 24→24.`],
+[`9, 10, 12, 16, 24`,`São os alvos, sem o succ().`],
+[`8, 8, 8, 15, 24`,`Predecessor em vez de sucessor.`]],
+m:`<pre>i  8+2^(i-1)  succ
+1  9          15
+2  10         15
+3  12         15
+4  16         19
+5  24         24</pre>`},
+{s:'q5',r:'5b · nó 15',a:0,q:`Tabela de roteamento do nó 15:`,o:[
+[`19, 19, 19, 24, 3`,`16→19 · 17→19 · 19→19 · 23→24 · 31→3 (não há nó ≥ 31, dá a volta).`],
+[`19, 19, 24, 3, 15`,`Usou 2^i: alvos 17, 19, 23, 31, 47 mod 32 = 15.`],
+[`19, 19, 19, 24, 29`,`Para o alvo 31 pegou o 29, que é menor. Sem nó ≥ 31, dá a volta até o 3.`],
+[`16, 17, 19, 23, 31`,`São os alvos, sem o succ().`]],
+m:`<pre>i  15+2^(i-1)  succ
+1  16          19
+2  17          19
+3  19          19
+4  23          24
+5  31          3</pre>`},
+{s:'q5',r:'5c',a:2,q:`Caminho da busca da chave 17 a partir do nó 24:`,o:[
+[`24 → 29 → 3 → 8 → 15 → 19, seguindo o sucessor`,`Chega, mas não usa a tabela: é a busca linear O(N) que o Chord evita.`],
+[`24 → 3 → 15 → 19`,`No 24, a entrada 5 (8) ainda não passa de 17, então ela é preferível à entrada 4 (3): sempre o dedo mais distante sem ultrapassar k.`],
+[`24 → 8 (entrada 5) → 15 (entrada 3) → 19 (entrada 1), e 19 = succ(17) é o responsável`,`No 24: 8 é o dedo mais longe sem passar de 17. No 8: 15 (entradas 1–3), porque a entrada 4 (19) passa de 17. No 15: 17 está entre 15 e FT[1] = 19, então entrega ao 19.`],
+[`24 → 8 → 19, pela entrada 4 do nó 8`,`19 ultrapassa a chave 17. A regra repassa ao dedo q com FT[j] ≤ k &lt; FT[j+1]; só entrega ao FT[1] quando p &lt; k ≤ FT[1].`]],
+m:`<p>Regra: se p &lt; k ≤ FT_p[1], entrega ao FT_p[1]; senão repassa ao FT_p[j] com FT_p[j] ≤ k &lt; FT_p[j+1].</p><pre>nó 24: FT = 29,29,29,3,8  → 8 ≤ 17 (entrada 5)   → vai ao 8
+nó 8:  FT = 15,15,15,19,24 → 15 ≤ 17 < 19 (entr. 3) → vai ao 15
+nó 15: 15 < 17 ≤ FT[1]=19 (entrada 1)             → 19 é o responsável</pre>`},
+{s:'q5',r:'5d',a:1,q:`Um nó de identificador 12 entra na rede. Quais chaves ele assume e de quem?`,o:[
+[`13 e 14, do nó 15`,`Pegou o lado errado: o 12 vira o sucessor das chaves entre o predecessor dele (8) e ele.`],
+[`9, 10, 11 e 12, do nó 15`,`As chaves do intervalo (8, 12] eram do 15 (succ delas) e agora são do 12. O 15 fica com 13 a 15.`],
+[`9, 10, 11 e 12, do nó 8`,`O 8 guarda (3, 8], ou seja, 4 a 8. As chaves 9–12 estavam no 15.`],
+[`Só a chave 12, do nó 15`,`Ele assume todo o intervalo (predecessor, ele], não só o próprio id.`]],
+m:`<p>O 12 entra entre 8 e 15. Assume as chaves de <b>(8, 12] = 9, 10, 11, 12</b>, que saem do <b>nó 15</b>. (Depois as tabelas de quem aponta para 9–12 passam a apontar para o 12.)</p>`},
+/* ---------- Q6 ---------- */
+{s:'q6',r:'6a',a:0,q:`Três falhas que deixam o cliente sem resposta. Em quais o reenvio provoca uma segunda transferência?`,o:[
+[`Pedido perdido na ida: reenvio seguro. Resposta perdida na volta (ou servidor cai depois de executar): duplica. Servidor lento além de 3 s: duplica.`,`Duplica sempre que o servidor <b>já executou</b> (ou vai executar) e o cliente não sabe.`],
+[`Duplica nas três`,`Se o pedido se perdeu antes de chegar, nada foi executado; o reenvio é a primeira execução.`],
+[`Em nenhuma, o servidor detecta repetição sozinho`,`Só detecta se for construído para isso (identificador de pedido); o enunciado não tem isso.`],
+[`Só quando o pedido se perde na ida`,`É justamente o caso seguro.`]],
+m:`<p>(1) Pedido perdido na ida → servidor não executou → reenvio <b>não</b> duplica.<br>(2) Servidor executa e a resposta se perde (ou cai antes de responder) → reenvio <b>duplica</b>.<br>(3) Servidor lento (&gt; 3 s), ainda vai executar → reenvio <b>duplica</b>.</p>`},
+{s:'q6',r:'6b',a:2,q:`Qual semântica o cliente usa hoje, e qual a operação exige?`,o:[
+[`Hoje: talvez. Exige: pelo menos uma vez`,`Talvez é não reenviar nunca. E pelo menos uma vez é o que gera duplicação.`],
+[`Hoje: no máximo uma vez. Exige: pelo menos uma vez`,`No máximo uma vez exige filtrar repetições, o que não acontece hoje.`],
+[`Hoje: pelo menos uma vez. Exige: no máximo uma vez`,`Reenviar sem filtrar = pelo menos uma vez. Transferência não é idempotente, então não pode executar duas vezes: no máximo uma vez (com reenvio + filtro, na prática exatamente uma vez).`],
+[`Hoje: pelo menos uma vez. Exige: talvez`,`Talvez deixaria transferências sem fazer e sem aviso.`]],
+m:`<p>Hoje: <b>pelo menos uma vez</b> (reenvia até ter resposta, sem filtro). Exige: <b>no máximo uma vez</b>, porque transferir não é idempotente: executar duas vezes debita duas vezes.</p>`},
+{s:'q6',r:'6c',a:3,q:`O que cliente e servidor fazem para o reenvio não duplicar a transferência?`,o:[
+[`Cliente gera um id novo a cada reenvio; servidor guarda os ids em memória`,`Id novo a cada reenvio parece pedido novo. E memória some se o servidor reiniciar.`],
+[`Servidor ignora transferências com mesma origem, destino e valor da última`,`Bloquearia duas transferências legítimas iguais (ex.: dois pagamentos de R$ 50).`],
+[`Cliente aumenta o tempo de espera para 30 s`,`Reduz, mas não elimina: a resposta ainda pode se perder.`],
+[`Cliente gera um id único uma vez, antes do primeiro envio, e repete em todos os reenvios; servidor grava o id e o resultado no banco, na mesma transação da transferência, e devolve o resultado guardado se o id já existir.`,`Id fixo por operação + tabela persistente com restrição de unicidade = filtro de duplicatas.`]],
+m:`<p><b>Cliente</b>: gera um UUID <b>quando o usuário confirma</b> a transferência (antes do 1º envio) e manda o mesmo em todos os reenvios.<br><b>Servidor</b>: tabela <code>pedidos(id PK, resultado)</code> no banco, gravada <b>na mesma transação</b> do débito/crédito. Se o id já existe, devolve o resultado salvo sem executar.</p>`},
+{s:'q6',r:'6d',a:1,q:`Classifique: “definir o limite do cartão como R$ 2.000”; “somar R$ 50 ao saldo”; <code>DELETE /agendamentos/77</code>; <code>POST /transferencias</code>.`,o:[
+[`não; idempotente; idempotente; não`,`Trocou as duas primeiras: definir um valor absoluto é idempotente; somar não é.`],
+[`idempotente; não; idempotente; não`,`Definir = 2000 dá sempre 2000. Somar 50 duas vezes dá +100. DELETE repetido deixa o mesmo estado. POST cria uma transferência por chamada.`],
+[`idempotente; não; não; não`,`DELETE é idempotente: apagar o 77 de novo não muda nada.`],
+[`idempotente; idempotente; idempotente; não`,`Somar é relativo ao valor atual, então repetir muda o resultado.`]]},
+/* ---------- Q7 ---------- */
+{s:'q7',r:'7a',a:2,q:`Caminhos e verbos da API:`,o:[
+[`<code>GET /v1/consultarLivros</code> · <code>POST /v1/reservarLivro</code> · <code>GET /v1/consultarReserva?id=</code> · <code>POST /v1/cancelarReserva</code>`,`Verbos no caminho. A regra é substantivo no caminho e a ação no verbo HTTP.`],
+[`<code>GET /livro</code> · <code>POST /livro/reserva</code> · <code>GET /reserva/{id}</code> · <code>DELETE /reserva/{id}</code>`,`Substantivos no singular e sem versão.`],
+[`<code>GET /v1/livros</code> · <code>GET /v1/livros/{id}</code> · <code>POST /v1/reservas</code> · <code>GET /v1/reservas/{id}</code> · <code>DELETE /v1/reservas/{id}</code>`,`Plural, versão, verbo HTTP para a ação. Cancelar = apagar a reserva.`],
+[`<code>GET /v1/livros</code> · <code>PUT /v1/livros/{id}/reservar</code> · <code>GET /v1/reservas/{id}</code> · <code>POST /v1/reservas/{id}/cancelar</code>`,`“reservar” e “cancelar” são verbos no caminho.`]],
+m:`<pre>GET    /v1/livros               lista (filtros na query: ?titulo=)
+GET    /v1/livros/{id}          um livro
+POST   /v1/reservas             cria reserva  {"livroId": 42}
+GET    /v1/reservas/{id}        consulta
+DELETE /v1/reservas/{id}        cancela</pre><p>Também se aceita <code>POST /v1/livros/{id}/reservas</code>.</p>`},
+{s:'q7',r:'7b',a:0,q:`Códigos de resposta para: reserva criada; reserva inexistente; livro já reservado por outro aluno; corpo sem o campo do livro; banco de dados fora do ar.`,o:[
+[`201 · 404 · 409 · 400 · 503`,`Criado, não encontrado, conflito com o estado atual, requisição malformada, serviço temporariamente indisponível.`],
+[`200 · 400 · 403 · 404 · 500`,`200 serve, mas 201 é o de criação. 403 é falta de permissão, não conflito. 404 para corpo inválido está errado.`],
+[`201 · 204 · 409 · 400 · 404`,`204 é sucesso sem corpo, não “inexistente”. E banco fora não é 404.`],
+[`201 · 404 · 409 · 500 · 400`,`Os dois últimos trocados: corpo inválido é erro do cliente (4xx); banco fora é do servidor (5xx).`]],
+m:`<p>Criada <b>201</b> · inexistente <b>404</b> · já reservado <b>409</b> · campo faltando <b>400</b> (ou 422) · banco fora <b>503</b> (500 também aparece, mas 503 diz que é temporário).</p>`},
+{s:'q7',r:'7c',a:3,q:`Para quais desses códigos o aplicativo deve reenviar a requisição?`,o:[
+[`Todos os 4xx e 5xx`,`4xx é erro do cliente ou do estado: repetir igual dá o mesmo erro.`],
+[`404 e 409, porque o recurso pode aparecer depois`,`Repetir não muda nada; o app deve avisar o aluno.`],
+[`Nenhum, nunca reenviar`,`O 503 é temporário: vale reenviar com espera.`],
+[`Só o 503, com espera crescente (e respeitando Retry-After)`,`201 já deu certo; 404, 409 e 400 vão se repetir iguais. Só a falha temporária do servidor justifica nova tentativa.`]],
+m:`<p>201 não · 404 não · 409 não · 400 não (corrigir o corpo) · <b>503 sim</b>, com backoff exponencial e, no POST, com a mesma Idempotency-Key.</p>`},
+{s:'q7',r:'7d',a:1,q:`O app reenvia o POST de reserva quando não recebe resposta. Qual o risco e como o cabeçalho Idempotency-Key resolve?`,o:[
+[`O cabeçalho transforma o POST num PUT`,`Não muda o verbo; só dá ao servidor como reconhecer a repetição.`],
+[`Se a reserva foi criada e só a resposta se perdeu, o reenvio cria outra. O app gera uma chave (UUID) por intenção de reserva e repete em todos os reenvios; o servidor guarda chave → resposta e, vendo a chave de novo, devolve a resposta original sem criar.`,`É o mesmo mecanismo da Q6c, padronizado num cabeçalho.`],
+[`O servidor gera a chave e devolve na resposta`,`Se a resposta se perdeu, o cliente nunca recebe a chave. Tem de ser gerada pelo cliente.`],
+[`A chave criptografa o corpo para evitar alterações`,`Não tem a ver com criptografia.`]],
+m:`<p>Risco: POST não é idempotente; reserva criada + resposta perdida + reenvio = <b>duas reservas</b> (ou 409 confuso). Solução: <code>Idempotency-Key: 7f3c…</code> gerada pelo app uma vez por reserva; o servidor guarda (chave, resposta) e, se a chave chegar de novo, devolve o 201 original.</p>`},
+/* ---------- Q8 ---------- */
+{s:'q8',r:'8a',a:3,q:`Por que a duplicação acontece?`,o:[
+[`A fila padrão entrega cada mensagem duas vezes por padrão`,`A fila padrão pode duplicar raramente, mas “muitos vídeos” indica causa sistemática.`],
+[`A conversão falha aos 30 s e o SQS reenvia`,`A conversão não falha; ela só demora mais que o tempo de visibilidade.`],
+[`O produtor envia a mensagem duas vezes`,`Nada no enunciado aponta para o produtor.`],
+[`A recebe e a mensagem fica invisível 30 s. Aos 30 s ela reaparece, com A ainda convertendo. B a recebe e converte também. Aos 45 s A termina e apaga, tarde demais.`,`Tempo de visibilidade (30 s) menor que o processamento (45 s).`]],
+m:`<pre>t=0   A recebe → mensagem invisível por 30 s
+t=30  visibilidade vence; A ainda convertendo
+t=30  mensagem visível de novo → B recebe e converte
+t=45  A termina e apaga
+t=75  B termina → vídeo convertido 2 vezes</pre>`},
+{s:'q8',r:'8b',a:0,q:`Duas correções:`,o:[
+[`Tempo de visibilidade acima do processamento (ex.: 90 s) ou estendido durante o trabalho (ChangeMessageVisibility); e consumidor idempotente (verifica se o vídeo já foi convertido).`,`Uma ataca a causa, a outra protege contra as duplicatas que a fila padrão ainda pode gerar.`],
+[`Diminuir a visibilidade para 10 s e usar mais consumidores`,`Pioraria: a mensagem reaparece ainda mais cedo.`],
+[`Apagar a mensagem assim que recebê-la, antes de converter`,`Acaba com a duplicação, mas se o consumidor falhar o vídeo nunca é convertido (vira no máximo uma vez).`],
+[`Trocar a fila por um tópico`,`Tópico entrega a todos os assinantes; não resolve e muda o modelo.`]],
+m:`<p>(1) <b>Visibilidade &gt; 45 s</b> (ex.: 90–120 s) ou <b>heartbeat</b> com ChangeMessageVisibility enquanto converte. (2) <b>Consumidor idempotente</b>: antes de converter, checa se <code>saida/{videoId}.mp4</code> já existe; grava sempre no mesmo nome.</p>`},
+{s:'q8',r:'8c',a:2,q:`Um vídeo corrompido faz a conversão falhar sempre. O que acontece sem e com fila de rejeitadas (3 recebimentos)?`,o:[
+[`Sem DLQ: é apagada após a primeira falha. Com DLQ: vai para a DLQ`,`Nada apaga a mensagem automaticamente na falha.`],
+[`Com DLQ: vai para ela já na primeira falha`,`Só depois de passar de maxReceiveCount = 3.`],
+[`Sem DLQ: volta a cada 30 s e falha de novo, até expirar a retenção (padrão 4 dias, máx. 14), gastando consumidores. Com DLQ: depois de 3 recebimentos sem ser apagada, o SQS a move para a DLQ, onde a equipe inspeciona.`,`É a “mensagem venenosa”; a DLQ a isola.`],
+[`Nos dois casos ela trava a fila até alguém resolver`,`A fila padrão não bloqueia: as outras mensagens seguem.`]],
+m:`<p><b>Sem DLQ</b>: recebida, falha, reaparece, falha… em loop até o fim da retenção (4 dias por padrão), desperdiçando conversões. <b>Com DLQ (maxReceiveCount = 3)</b>: após o 3º recebimento sem DeleteMessage, vai para a DLQ; dá para alertar, analisar e reprocessar depois.</p>`},
+{s:'q8',r:'8d',a:1,q:`Ao terminar, três serviços precisam ser avisados: notificação, cobrança e catálogo. Fila ou tópico?`,o:[
+[`Uma fila só, com os três consumindo`,`Cada mensagem iria para um só deles.`],
+[`Tópico: cada serviço recebe sua cópia e o conversor não precisa conhecê-los. Na prática, tópico → uma fila por serviço (fan-out SNS + SQS).`,`Difusão para vários interessados é o caso do tópico; a fila por assinante guarda o aviso se um deles estiver fora.`],
+[`Três chamadas REST diretas do conversor`,`Acopla o conversor aos três e falha se um estiver fora.`],
+[`Fila, porque garante a ordem`,`Ordem não é o requisito; é entregar a três destinos.`]]},
+/* ---------- Q9 ---------- */
+{s:'q9',r:'9a',a:0,q:`Tempo máximo até o cliente desistir:`,o:[
+[`19 s`,`4 tentativas × 3 s = 12 s, mais esperas 1 + 2 + 4 = 7 s.`],
+[`16 s`,`Contou 3 tentativas. São a original + 3 novas = 4.`],
+[`12 s`,`Esqueceu as esperas entre as tentativas.`],
+[`27 s`,`Pôs uma espera de 8 s depois da última tentativa; depois dela o cliente desiste.`]],
+m:`<pre>tentativa  prazo  espera depois
+1          3 s    t1 = 1·2⁰ = 1 s
+2          3 s    t2 = 1·2¹ = 2 s
+3          3 s    t3 = 1·2² = 4 s
+4          3 s    — desiste
+total = 4×3 + (1+2+4) = 12 + 7 = 19 s</pre>`},
+{s:'q9',r:'9b',a:2,q:`Por que a espera cresce, e para que serve somar um valor aleatório?`,o:[
+[`Cresce para garantir que a resposta chegue; o aleatório identifica o cliente`,`Nenhuma das duas coisas.`],
+[`Cresce para economizar banda; o aleatório aumenta o prazo`,`O motivo é aliviar o servidor, e o aleatório mexe na espera, não no prazo.`],
+[`Backoff exponencial dá tempo ao serviço sobrecarregado de se recuperar e reduz a carga extra de repetições; o aleatório (jitter) dessincroniza os clientes que falharam juntos, evitando que todos reenviem no mesmo instante.`,`Sem jitter, mil clientes que falharam juntos voltam juntos em 1 s, 2 s, 4 s e derrubam o serviço de novo (efeito manada).`],
+[`Cresce porque o servidor fica mais lento a cada tentativa`,`A espera é escolha do cliente, não reflexo do servidor.`]]},
+{s:'q9',r:'9c',a:3,q:`A chave de idempotência é gerada dentro do laço de tentativas. Por que a duplicação continua?`,o:[
+[`Porque o backoff causa a duplicação; basta tirá-lo`,`O backoff só controla quando reenviar.`],
+[`Porque a chave devia ser gerada pelo servidor`,`O cliente precisa conhecer a chave antes do 1º envio.`],
+[`Porque devia ser uma chave fixa para todas as operações do cliente`,`Aí duas transferências diferentes seriam tratadas como a mesma.`],
+[`Cada tentativa leva uma chave nova, então o servidor vê pedidos diferentes e executa todos. A chave deve ser gerada uma vez, antes do laço.`,`Uma chave por operação lógica, igual em todas as tentativas dela.`]],
+m:`<pre>chave = uuid4()                 # fora do laço: 1 por operação
+for k in range(4):
+    try:
+        return chamar(req, timeout=3,
+                      headers={"Idempotency-Key": chave})
+    except Timeout:
+        if k == 3: raise
+        sleep(1 * 2**k + random.uniform(0, 0.5))</pre>`},
+/* ---------- Q10 ---------- */
+{s:'q10',r:'10a · R1 e R4',a:1,q:`Como atender R1 (confirmação na hora) e R4 (SMS lento não afeta) ao mesmo tempo?`,o:[
+[`O app chama o SMS e o gerador de PDF antes de responder ao cidadão`,`A lentidão do SMS travaria a resposta: viola R4.`],
+[`O app grava o agendamento no banco e responde na hora (REST síncrono); publica o evento num tópico/fila, e workers geram o PDF e mandam o SMS depois.`,`Síncrono só o essencial (reservar o horário); o resto vai para trás de uma fila.`],
+[`Tudo assíncrono, inclusive a reserva do horário`,`O cidadão não veria a confirmação na hora: viola R1.`],
+[`Chamar o serviço de SMS por gRPC para ficar mais rápido`,`O serviço externo continua lento; o protocolo não muda isso.`]],
+m:`<pre>Cidadão ──REST/HTTPS──▶ ALB ──▶ App (ASG, 2 AZs) ──▶ RDS Multi-AZ
+                                   │
+                                   └─tópico "agendamento-criado"
+                                        ├─▶ fila PDF ─▶ worker PDF ─▶ S3
+                                        └─▶ fila SMS ─▶ worker SMS ─REST─▶ SMS externo
+                                                          (backoff + DLQ)
+CloudWatch (CPU) ─alarme─▶ tópico da equipe (e-mail)</pre>`},
+{s:'q10',r:'10b · R2',a:2,q:`Decisão para R2 (horário não vendido duas vezes, agendamento não duplicado por reenvio):`,o:[
+[`O app verifica se o horário está livre e depois grava`,`Duas requisições simultâneas podem ver “livre” e gravar as duas (condição de corrida).`],
+[`Sessão pegajosa no balanceador`,`Não impede dois cidadãos diferentes de pegarem a mesma vaga.`],
+[`Restrição de unicidade no banco para (posto, dia, horário), ou atualização condicional da vaga numa transação; e Idempotency-Key no POST do agendamento.`,`O banco garante a vaga única de forma atômica; a chave garante que o reenvio não cria outro.`],
+[`Fila FIFO para os agendamentos`,`Impõe ordem, mas a confirmação deixaria de ser imediata (R1) e não impede vaga dupla por si.`]]},
+{s:'q10',r:'10b · R3',a:0,q:`Decisão para R3 (falha de instância ou de zona não interrompe):`,o:[
+[`App sem estado num grupo de Auto Scaling em ≥ 2 AZs, atrás de um balanceador com health check; banco RDS Multi-AZ; S3 e SQS já são regionais.`,`Cada camada sobrevive à perda de uma instância e de uma zona.`],
+[`Uma instância grande com EBS e snapshots diários`,`Ponto único de falha; a restauração leva tempo e perde dados.`],
+[`Duas instâncias na mesma AZ`,`Cobre falha de instância, não de zona.`],
+[`Várias instâncias em 2 AZs, cada uma com seu banco no EBS`,`Bancos separados divergem: o mesmo horário poderia ser vendido em cada um.`]]},
+{s:'q10',r:'10b · R5',a:3,q:`Configuração do alarme para R5 (CPU acima de 80 % por 15 min):`,o:[
+[`Máximo, 1 min, 1 período`,`Dispara com qualquer pico isolado, não 15 min sustentados.`],
+[`Média, 15 min, ≥ 80 %, 3 períodos`,`3 × 15 min = 45 min, não 15.`],
+[`Média, 5 min, &gt; 80 %, 1 período`,`Só 5 min de duração.`],
+[`CPUUtilization, Média, período 5 min, &gt; 80 % por 3 períodos seguidos, com ação num tópico SNS que avisa a equipe`,`3 × 5 = 15 min sustentados. Como na Q4c, evita alarme falso.`]]},
+{s:'q10',r:'10b · R6',a:1,q:`Decisão para R6 (comprovantes por 1 ano, só a aplicação grava):`,o:[
+[`Volume EBS da instância com backup anual`,`Fica numa AZ, preso a uma instância, e o controle de quem grava é do sistema operacional.`],
+[`Bucket S3 privado (Block Public Access), regra de ciclo de vida que expira em 365 dias, e política que só dá s3:PutObject à role da aplicação.`,`Retenção pelo ciclo de vida; escrita restrita por IAM (Object Lock pode impedir apagar antes do prazo).`],
+[`Bucket S3 público com expiração de 1 ano`,`Público expõe dados de saúde a qualquer um.`],
+[`EFS com escrita liberada a todas as instâncias e usuários`,`Viola “só a aplicação grava”.`]],
+m:`<table class="t"><tr><th style="text-align:left">Req.</th><th style="text-align:left">Decisão</th></tr><tr><td>R1</td><td style="text-align:left;white-space:normal">POST síncrono grava e confirma</td></tr><tr><td>R2</td><td style="text-align:left;white-space:normal">UNIQUE(posto, dia, horário) + Idempotency-Key</td></tr><tr><td>R3</td><td style="text-align:left;white-space:normal">ASG em 2 AZs + ALB + RDS Multi-AZ</td></tr><tr><td>R4</td><td style="text-align:left;white-space:normal">SMS via fila, worker com backoff e DLQ</td></tr><tr><td>R5</td><td style="text-align:left;white-space:normal">Alarme média 5 min &gt; 80 % × 3 → SNS</td></tr><tr><td>R6</td><td style="text-align:left;white-space:normal">S3 privado, ciclo de vida 365 dias, PutObject só da role</td></tr></table>`},
+{s:'q10',r:'10c · instância',a:2,q:`Falha uma instância da aplicação. O que acontece e o que o cidadão percebe?`,o:[
+[`Quem estava nela perde a sessão e recomeça`,`Só aconteceria se o app guardasse estado; aqui é sem estado.`],
+[`O sistema para até a instância voltar`,`As outras instâncias seguem atendendo.`],
+[`O balanceador tira a instância pelo health check e o Auto Scaling cria outra; um pedido em andamento pode falhar e é reenviado (com a mesma chave) para outra instância. O cidadão no máximo nota um atraso.`,`Sem estado + chave de idempotência = falha quase invisível e sem duplicata.`],
+[`O balanceador redireciona, mas os agendamentos feitos naquela instância somem`,`Os agendamentos estão no banco, não na instância.`]]},
+{s:'q10',r:'10c · SMS 2 h',a:0,q:`O serviço de SMS fica fora por duas horas. O que acontece?`,o:[
+[`Os pedidos de SMS acumulam na fila; o worker tenta com espera crescente e envia quando o serviço volta. O agendamento segue normal; o cidadão recebe o SMS atrasado (o comprovante já está disponível).`,`É o R4 funcionando. Atenção: maxReceiveCount alto o bastante (ou backoff longo) para as mensagens não irem todas para a DLQ; se forem, reprocessa-se depois.`],
+[`Os agendamentos são recusados por 2 h`,`O SMS está desacoplado; agendar não depende dele.`],
+[`Os SMS dessas 2 h são perdidos`,`Ficam na fila (retenção de dias).`],
+[`O cidadão espera na tela até o SMS sair`,`A resposta não espera o SMS.`]]},
+{s:'q10',r:'10c · PDF',a:3,q:`O processo que gera o PDF cai depois de gravá-lo e antes de apagar a mensagem da fila. O que acontece?`,o:[
+[`O comprovante é perdido`,`Já estava gravado no S3.`],
+[`O cidadão recebe dois PDFs diferentes`,`Gravando sempre no mesmo nome, o segundo sobrescreve o primeiro com o mesmo conteúdo.`],
+[`A mensagem vai direto para a DLQ`,`Só depois de passar do maxReceiveCount.`],
+[`A mensagem reaparece ao vencer a visibilidade; outro worker gera o PDF de novo e grava no mesmo nome (ex.: <code>comprovantes/{id}.pdf</code>), sobrescrevendo. Operação idempotente; o cidadão não percebe.`,`Pelo menos uma vez + consumidor idempotente = efeito de exatamente uma vez.`]]},
+{s:'q10',r:'10d',a:1,q:`Onde fica o comprovante em PDF?`,o:[
+[`EBS: menor latência e já está ligado à instância`,`Preso a uma instância e a uma AZ; as outras instâncias e workers não o alcançam.`],
+[`S3: durabilidade de 11 noves com réplicas em várias AZs (sobrevive a falha de zona), e acesso por qualquer instância/worker via HTTP, com ciclo de vida para 1 ano e custo baixo por GB.`,`Dois critérios bastam na prova: durabilidade/disponibilidade multi-AZ e compartilhamento por HTTP (ou ciclo de vida, ou custo).`],
+[`EFS: PDF exige sistema de arquivos compartilhado`,`PDF é objeto; não precisa de semântica de arquivos. EFS é mais caro por GB.`],
+[`EBS com snapshot, porque é mais barato que S3`,`EBS é mais caro e o snapshot não é acessível diretamente.`]]}
+];
+
+const KEY='sdp-rev-2b-v1';
+let A={};try{A=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){A={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}};
+const perm=Q.map((q,i)=>{const p=q.o.map((_,j)=>j);if(q.k)return p;let s=(i+1)*48271%2147483647;for(let j=p.length-1;j>0;j--){s=s*16807%2147483647;const r=s%(j+1);[p[j],p[r]]=[p[r],p[j]]}return p});
+const L='abcd';
+let view='all',pos=0,closed=new Set(),armed=false;
+const listFor=v=>Q.map((q,i)=>i).filter(i=>v==='all'?true:v==='wrong'?(A[i]!==undefined&&A[i]!==Q[i].a):Q[i].s===v);
+let list=listFor('all');
+const $=id=>document.getElementById(id);
+const st=i=>A[i]===undefined?'':A[i]===Q[i].a?'ok':'bad';
+
+function header(){
+  const done=Object.keys(A).length,ok=Q.filter((q,i)=>A[i]===q.a).length,bad=done-ok,pct=done?Math.round(ok/done*100):0;
+  $('score').innerHTML=`<div class="big">${ok}<span style="font-weight:500">/${done}</span></div><small>${done?pct+' % de acerto':'nenhuma respondida'} · ${Q.length-done} faltam</small>`;
+  $('bar').innerHTML=`<i class="c" style="width:${ok/Q.length*100}%"></i><i class="w" style="width:${bad/Q.length*100}%"></i>`;
+  const chips=[['all','Todas']].concat(S.map(s=>[s.id,s.n+' · '+s.t])).concat([['wrong','Erradas ('+bad+')']]);
+  $('chips').innerHTML=chips.map(([id,t])=>`<button class="chip" type="button" data-v="${id}" aria-pressed="${view===id}">${t}</button>`).join('');
+}
+function map(){
+  const cur=list[pos];
+  $('map').innerHTML=S.map(s=>{const its=Q.map((q,i)=>i).filter(i=>Q[i].s===s.id);return `<div class="mrow"><span>${s.n}</span><div class="sqs">${its.map((i,k)=>`<button type="button" class="sq ${st(i)} ${i===cur?'cur':''}" data-q="${i}" aria-label="${Q[i].r}${st(i)==='ok'?', acertou':st(i)==='bad'?', errou':''}" title="${Q[i].r}">${k+1}</button>`).join('')}</div></div>`}).join('');
+}
+function card(){
+  const c=$('card');
+  if(!list.length){c.innerHTML=`<div class="empty"><h2>${view==='wrong'?'Nenhuma errada por aqui.':'Nada nesta seção.'}</h2><p>${view==='wrong'?'Responda mais questões ou volte para todas.':''}</p><button class="btn pri" type="button" data-v="all">Ver todas</button></div>`;return}
+  if(pos>=list.length)pos=list.length-1;
+  const i=list[pos],q=Q[i],s=S.find(x=>x.id===q.s),ans=A[i],done=ans!==undefined;
+  const opts=perm[i].map((o,j)=>{
+    const [t,w]=q.o[o];let cls='';
+    if(done){cls=o===q.a?'ok':o===ans?'bad':'dim'}
+    const tag=done?(o===q.a?(o===ans?'Certa, e foi a sua.':'Esta era a certa.'):(o===ans?'Sua escolha, errada.':'Errada.')):'';
+    return `<button class="opt ${cls}" type="button" data-o="${o}" ${done?'disabled':''}><span class="l">${L[j]}</span><span>${t}</span>${done?`<span class="why"><b class="t">${tag}</b> ${w}</span>`:''}</button>`}).join('');
+  const right=perm[i].indexOf(q.a);
+  c.innerHTML=`<details class="ctx" ${closed.has(s.id)?'':'open'} data-s="${s.id}"><summary>${s.n} · ${s.t}</summary>${s.c}</details>
+  <div class="ref">Item ${q.r}</div><h2>${q.q}</h2>
+  <div class="opts">${opts}</div>
+  ${done?`<p class="verdict ${ans===q.a?'ok':'bad'}">${ans===q.a?'Acertou.':'Errou. A certa é a ('+L[right]+').'}</p>`:''}
+  ${done&&q.m?`<div class="model"><h3>Como responder na prova</h3>${q.m}</div>`:''}
+  <div class="nav"><button class="btn" type="button" id="prev" ${pos===0?'disabled':''}>Anterior</button><span class="count">${pos+1} de ${list.length}</span>${done?`<button class="btn ghost" type="button" id="retry">Refazer esta</button>`:''}<button class="btn pri" type="button" id="next" ${pos>=list.length-1?'disabled':''}>Próxima</button></div>
+  <p class="keys">Teclas: a–d ou 1–4 responde · → próxima · ← anterior</p>`;
+}
+function render(){header();card();map()}
+function answer(o){const i=list[pos];if(i===undefined||A[i]!==undefined)return;A[i]=o;save();render();const n=$('next');if(n&&!n.disabled)n.focus({preventScroll:true})}
+function go(d){const n=pos+d;if(n<0||n>=list.length)return;pos=n;render();$('card').scrollIntoView({block:'start',behavior:'smooth'})}
+function setView(v,keep){const cur=list[pos];view=v;list=listFor(v);pos=keep!==undefined?Math.max(0,list.indexOf(keep)):0;render()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.v){setView(t.dataset.v);return}
+  if(t.dataset.o!==undefined&&t.classList.contains('opt')){answer(+t.dataset.o);return}
+  if(t.dataset.q!==undefined){const i=+t.dataset.q;if(!list.includes(i)){view='all';list=listFor('all')}pos=list.indexOf(i);render();$('card').scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(t.id==='next')go(1);
+  else if(t.id==='prev')go(-1);
+  else if(t.id==='retry'){delete A[list[pos]];save();if(view==='wrong'){render()}else render()}
+  else if(t.id==='reset'){if(!armed){armed=true;t.textContent='Confirmar: apagar tudo';setTimeout(()=>{armed=false;t.textContent='Zerar progresso'},4000)}else{armed=false;A={};save();t.textContent='Zerar progresso';setView(view)}}
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.ctx')){d.open?closed.delete(d.dataset.s):closed.add(d.dataset.s)}},true);
+document.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||/input|textarea/i.test(e.target.tagName))return;
+  const k=e.key.toLowerCase();let j=L.indexOf(k);if(j<0&&/^[1-4]$/.test(k))j=+k-1;
+  if(j>=0&&list.length){const i=list[pos];if(A[i]===undefined&&j<Q[i].o.length){answer(perm[i][j]);e.preventDefault()}return}
+  if(e.key==='ArrowRight'){go(1);e.preventDefault()}else if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}
+});
+window.claude?.hot?.snapshot?.(()=>({A,view,pos}));
+const start=d=>{if(d&&d.A){A=d.A;view=d.view||'all';list=listFor(view);pos=d.pos||0}render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
